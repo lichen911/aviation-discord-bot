@@ -1,17 +1,24 @@
-"""Discord bot with AI and ADS-B integration"""
+"""Discord bot with AI and ADS-B integration via MCP"""
 
 import os
 import discord
 from discord.ext import commands
 from dotenv import load_dotenv
-from src.utils import AIAgent
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+from src.utils.langgraph_agent_mcp import LangGraphAgentMCP
+from src.utils.langgraph_agent_mcp_http import LangGraphAgentMCPHTTP
 
 
 class ADSBBot(commands.Bot):
     """Discord bot with AI-powered ADS-B queries"""
 
-    def __init__(self):
-        """Initialize the Discord bot"""
+    def __init__(self, mcp_config: dict, checkpointer: AsyncSqliteSaver = None):
+        """Initialize the Discord bot
+
+        Args:
+            mcp_config: MCP configuration dict with 'transport', and either 'server_path' or 'server_url'
+            checkpointer: Optional SQLite checkpointer for conversation persistence
+        """
         # Set up intents
         intents = discord.Intents.default()
         intents.message_content = True
@@ -23,15 +30,34 @@ class ADSBBot(commands.Bot):
             help_command=None  # We'll create a custom help command
         )
 
-        # Initialize AI agent
-        self.ai_agent = AIAgent()
+        # Initialize LangGraph agent with MCP and checkpointer based on transport
+        transport = mcp_config.get("transport", "stdio")
 
-        # Store conversation histories per channel
-        # Format: {channel_id: [message_history]}
-        self.conversations = {}
+        if transport == "http":
+            self.ai_agent = LangGraphAgentMCPHTTP(
+                mcp_server_url=mcp_config["server_url"],
+                mcp_api_key=mcp_config.get("api_key"),
+                checkpointer=checkpointer
+            )
+        else:  # stdio
+            self.ai_agent = LangGraphAgentMCP(
+                mcp_server_path=mcp_config["server_path"],
+                checkpointer=checkpointer
+            )
+
+        self.checkpointer = checkpointer
+        self._agent_initialized = False
+        self.transport = transport
 
     async def on_ready(self):
         """Called when the bot is ready"""
+        # Initialize MCP connection if not already done
+        if not self._agent_initialized:
+            print(f"🔌 Connecting to MCP server ({self.transport} transport)...")
+            await self.ai_agent.initialize()
+            self._agent_initialized = True
+            print("✅ MCP server connected")
+
         print(f"✅ Logged in as {self.user} (ID: {self.user.id})")
         print(f"📡 Connected to {len(self.guilds)} guild(s)")
         print("🤖 Bot is ready!")
@@ -56,29 +82,14 @@ class ADSBBot(commands.Bot):
 
             # Show typing indicator
             async with message.channel.typing():
-                # Get conversation history for this channel
-                channel_id = message.channel.id
-                if channel_id not in self.conversations:
-                    self.conversations[channel_id] = []
+                # Use channel ID as thread ID for conversation persistence
+                thread_id = str(message.channel.id)
 
-                # Keep only last 10 messages to avoid context getting too large
-                conversation_history = self.conversations[channel_id][-10:]
-
-                # Get AI response
+                # Get AI response using LangGraph
                 response = await self.ai_agent.process_message(
                     content,
-                    conversation_history
+                    thread_id=thread_id
                 )
-
-                # Update conversation history
-                self.conversations[channel_id].append({
-                    "role": "user",
-                    "content": content
-                })
-                self.conversations[channel_id].append({
-                    "role": "assistant",
-                    "content": response
-                })
 
                 # Split long messages (Discord has 2000 char limit)
                 if len(response) > 2000:
@@ -138,12 +149,12 @@ Just ask naturally - I'll figure out what you need!
     @commands.command(name="clear")
     async def clear_history(self, ctx: commands.Context):
         """Clear conversation history for this channel"""
-        channel_id = ctx.channel.id
-        if channel_id in self.bot.conversations:
-            del self.bot.conversations[channel_id]
-            await ctx.send("✅ Conversation history cleared for this channel.")
+        if self.bot.checkpointer:
+            # With LangGraph persistence, we can't easily clear a single thread
+            # This would require database operations on the checkpointer
+            await ctx.send("⚠️ Note: Conversation history is now persisted in the database. Each new conversation naturally starts fresh, but old conversations remain in the database for continuity.")
         else:
-            await ctx.send("No conversation history to clear.")
+            await ctx.send("✅ Conversation history is managed by LangGraph.")
 
     @commands.command(name="ping")
     async def ping(self, ctx: commands.Context):
@@ -152,7 +163,7 @@ Just ask naturally - I'll figure out what you need!
         await ctx.send(f"🏓 Pong! Latency: {latency}ms")
 
 
-def main():
+async def main():
     """Main entry point for the bot"""
     # Load environment variables
     load_dotenv()
@@ -165,24 +176,66 @@ def main():
         print("Please create a .env file with your Discord bot token")
         return
 
+    # Get MCP transport configuration
+    mcp_transport = os.getenv("MCP_TRANSPORT", "http")  # Default to HTTP for POC
+
+    if mcp_transport == "http":
+        mcp_server_url = os.getenv("MCP_SERVER_URL", "http://localhost:8000/mcp")
+        mcp_api_key = os.getenv("MCP_API_KEY", "adsb-mcp-secret-key-change-in-production")
+        mcp_config = {
+            "transport": "http",
+            "server_url": mcp_server_url,
+            "api_key": mcp_api_key
+        }
+        print("📡 MCP Transport: HTTP")
+        print(f"🌐 MCP Server URL: {mcp_server_url}")
+        print(f"🔐 MCP API Key: {mcp_api_key[:10]}..." if len(mcp_api_key) > 10 else f"🔐 MCP API Key: {mcp_api_key}")
+    else:
+        mcp_server_path = os.getenv(
+            "MCP_SERVER_PATH",
+            "../adsb-mcp-server/src/adsb_mcp_server/server.py"
+        )
+        mcp_config = {
+            "transport": "stdio",
+            "server_path": mcp_server_path
+        }
+        print("📡 MCP Transport: STDIO")
+        print(f"📂 MCP Server Path: {mcp_server_path}")
+
     # Print Anthropic configuration info
-    anthropic_model = os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022")
+    anthropic_model = os.getenv("ANTHROPIC_MODEL")
     anthropic_key_set = "✓" if os.getenv("ANTHROPIC_API_KEY") else "✗"
-    print(f"🤖 Using Anthropic Claude API")
+    print("🤖 Using Anthropic Claude API with LangGraph + MCP")
     print(f"📦 Model: {anthropic_model}")
     print(f"🔑 API Key: {anthropic_key_set}")
+
+    # Initialize SQLite checkpointer for conversation persistence
+    db_path = os.getenv("SQLITE_DB_PATH", "conversations.db")
+    print(f"💾 Database: {db_path}")
     print()
 
-    # Create and run bot
-    bot = ADSBBot()
+    async with AsyncSqliteSaver.from_conn_string(db_path) as checkpointer:
+        # Create and run bot with MCP and checkpointer
+        bot = ADSBBot(
+            mcp_config=mcp_config,
+            checkpointer=checkpointer
+        )
 
-    try:
-        bot.run(discord_token)
-    except discord.LoginFailure:
-        print("❌ Error: Invalid Discord token")
-    except Exception as e:
-        print(f"❌ Error starting bot: {e}")
+        try:
+            await bot.start(discord_token)
+        except discord.LoginFailure:
+            print("❌ Error: Invalid Discord token")
+        except Exception as e:
+            print(f"❌ Error starting bot: {e}")
+        finally:
+            # Ensure bot is closed properly
+            if not bot.is_closed():
+                await bot.close()
+            # Close MCP connection
+            if bot._agent_initialized:
+                await bot.ai_agent.close()
 
 
 if __name__ == "__main__":
-    main()
+    import asyncio
+    asyncio.run(main())

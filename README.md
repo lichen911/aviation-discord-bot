@@ -4,7 +4,8 @@ An AI-powered Discord bot that provides real-time aircraft information using ADS
 
 ## Features
 
-- **AI-Powered Responses**: Uses Anthropic Claude API with function calling
+- **AI-Powered Responses**: Uses Anthropic Claude API with LangGraph workflow engine
+- **Persistent Conversations**: SQLite-based conversation history that survives bot restarts
 - **Real-Time Aircraft Data**: Queries live ADS-B data from adsb.lol API
 - **Multiple Query Types**:
   - Search by flight callsign (e.g., "UAL123", "DAL456")
@@ -130,11 +131,16 @@ adsb-discord-bot/
 ## How It Works
 
 1. **User sends a message** mentioning the bot or in DMs
-2. **Message goes to AI Agent** which uses Anthropic Claude to understand the intent
-3. **Claude decides** if it needs to query the ADS-B API using the `query_aircraft` tool
-4. **Tool executes** the query against adsb.lol API
-5. **Results returned** to Claude, which formats them into a natural response
-6. **Response sent** back to the Discord channel
+2. **LangGraph workflow starts** with the user's message
+3. **Claude processes** the message with conversation history from SQLite
+4. **Decision point**: Does Claude need to use the `query_aircraft` tool?
+   - **Yes** → Route to tool node, execute ADS-B query, return to Claude
+   - **No** → Generate response directly
+5. **Claude formats** the final response with aircraft data (if applicable)
+6. **State saved** to SQLite database for conversation continuity
+7. **Response sent** back to the Discord channel
+
+See [LANGGRAPH_ARCHITECTURE.md](./LANGGRAPH_ARCHITECTURE.md) for detailed architecture documentation.
 
 ## API Information
 
@@ -198,8 +204,19 @@ Feel free to open issues or submit pull requests!
 
 MIT
 
+## Architecture
+
+This bot uses **LangGraph** for orchestrating the AI workflow with persistent conversation state:
+- State management via LangGraph's StateGraph
+- SQLite-based conversation persistence (survives bot restarts)
+- Automatic message history management
+- Tool execution within the graph workflow
+
+For detailed architecture documentation, see [LANGGRAPH_ARCHITECTURE.md](./LANGGRAPH_ARCHITECTURE.md)
+
 ## Acknowledgments
 
 - ADS-B data provided by [adsb.lol](https://adsb.lol)
 - AI powered by [Anthropic Claude](https://www.anthropic.com/)
+- Workflow orchestration by [LangGraph](https://langchain-ai.github.io/langgraph/)
 - Built with [discord.py](https://discordpy.readthedocs.io/)

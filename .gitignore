@@ -12,6 +12,11 @@ wheels/
 # Environment variables (IMPORTANT: Keep this to protect API keys!)
 .env
 
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
 # IDE
 .vscode/
 .idea/
