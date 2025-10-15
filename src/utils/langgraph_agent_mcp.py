@@ -32,7 +32,7 @@ class LangGraphAgentMCP:
             raise ValueError("ANTHROPIC_API_KEY environment variable is not set")
 
         # Get model configuration from environment (optional)
-        model_name = os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-20241022")
+        model_name = os.getenv("ANTHROPIC_MODEL")
 
         # Initialize Anthropic chat model
         self.llm = ChatAnthropic(

@@ -223,17 +223,31 @@ async def main():
 
         try:
             await bot.start(discord_token)
+        except KeyboardInterrupt:
+            print("\n👋 Shutting down gracefully...")
         except discord.LoginFailure:
             print("❌ Error: Invalid Discord token")
         except Exception as e:
             print(f"❌ Error starting bot: {e}")
         finally:
+            print("🧹 Cleaning up...")
             # Ensure bot is closed properly
-            if not bot.is_closed():
-                await bot.close()
-            # Close MCP connection
+            try:
+                if not bot.is_closed():
+                    await bot.close()
+            except Exception as e:
+                print(f"⚠️  Error closing bot: {e}")
+
+            # Close MCP connection - suppress errors during shutdown
             if bot._agent_initialized:
-                await bot.ai_agent.close()
+                try:
+                    await bot.ai_agent.close()
+                except (RuntimeError, Exception):
+                    # Suppress context manager errors during shutdown
+                    # These are expected when cancelling async tasks
+                    pass
+
+            print("✅ Shutdown complete")
 
 
 if __name__ == "__main__":
