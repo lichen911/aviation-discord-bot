@@ -193,7 +193,7 @@ async def main():
     else:
         mcp_server_path = os.getenv(
             "MCP_SERVER_PATH",
-            "../adsb-mcp-server/src/adsb_mcp_server/server.py"
+            "../aviation-mcp-server/src/aviation_mcp_server/server.py"
         )
         mcp_config = {
             "transport": "stdio",

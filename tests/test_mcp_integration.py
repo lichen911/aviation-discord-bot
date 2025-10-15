@@ -24,7 +24,7 @@ async def test_mcp_agent():
     # Get MCP server path
     mcp_server_path = os.getenv(
         "MCP_SERVER_PATH",
-        "../adsb-mcp-server/src/adsb_mcp_server/server.py"
+        "../aviation-mcp-server/src/aviation_mcp_server/server.py"
     )
 
     print(f"\n📡 MCP Server Path: {mcp_server_path}")

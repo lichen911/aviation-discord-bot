@@ -31,7 +31,7 @@ class MCPClientManager:
         # Run from the MCP server directory to ensure correct uv environment
         server_params = StdioServerParameters(
             command="bash",
-            args=["-c", f"cd {self.server_dir} && uv run adsb-mcp-server"],
+            args=["-c", f"cd {self.server_dir} && uv run aviation-mcp-server"],
             env={**os.environ, "PYTHONUNBUFFERED": "1"},
         )
 
