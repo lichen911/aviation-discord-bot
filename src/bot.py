@@ -9,8 +9,8 @@ from src.utils.langgraph_agent_mcp import LangGraphAgentMCP
 from src.utils.langgraph_agent_mcp_http import LangGraphAgentMCPHTTP
 
 
-class ADSBBot(commands.Bot):
-    """Discord bot with AI-powered ADS-B queries"""
+class AviationBot(commands.Bot):
+    """Discord bot with AI-powered aviation tracking and queries"""
 
     def __init__(self, mcp_config: dict, checkpointer: AsyncSqliteSaver = None):
         """Initialize the Discord bot
@@ -101,20 +101,20 @@ class ADSBBot(commands.Bot):
 
     async def setup_hook(self):
         """Called during bot setup"""
-        await self.add_cog(ADSBCommands(self))
+        await self.add_cog(AviationBotCommands(self))
 
 
-class ADSBCommands(commands.Cog):
-    """Command handlers for the bot"""
+class AviationBotCommands(commands.Cog):
+    """Command handlers for the aviation bot"""
 
-    def __init__(self, bot: ADSBBot):
+    def __init__(self, bot: AviationBot):
         self.bot = bot
 
     @commands.command(name="help")
     async def help_command(self, ctx: commands.Context):
         """Show help information"""
         help_text = """
-**ADS-B Aviation Bot** ✈️
+**AI Powered Aviation Bot** ✈️
 
 I'm an AI assistant with access to real-time aircraft data. You can ask me questions about flights and aircraft!
 
@@ -134,13 +134,13 @@ I'm an AI assistant with access to real-time aircraft data. You can ask me quest
 • Aircraft type and registration
 • Current position, altitude, and speed
 • Transponder codes (squawk)
-• Military and privacy aircraft
+• Military and private aircraft
 
 Just ask naturally - I'll figure out what you need!
         """.format(bot_name=self.bot.user.name)
 
         embed = discord.Embed(
-            title="Help - ADS-B Aviation Bot",
+            title="Help - AI Powered Aviation Bot",
             description=help_text,
             color=discord.Color.blue()
         )
@@ -216,7 +216,7 @@ async def main():
 
     async with AsyncSqliteSaver.from_conn_string(db_path) as checkpointer:
         # Create and run bot with MCP and checkpointer
-        bot = ADSBBot(
+        bot = AviationBot(
             mcp_config=mcp_config,
             checkpointer=checkpointer
         )
