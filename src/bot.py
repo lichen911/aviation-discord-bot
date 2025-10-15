@@ -77,7 +77,7 @@ class ADSBBot(commands.Bot):
             content = message.content.replace(f"<@{self.user.id}>", "").strip()
 
             if not content:
-                await message.channel.send("Hi! Ask me anything about aircraft. For example: 'What military aircraft are currently flying?' or 'Show me flights near 40.7128, -74.0060'")
+                await message.channel.send("Hi! I can help with live aircraft tracking and FAA registration data.\n\n**Examples:**\n• 'What military aircraft are flying?'\n• 'Track flight UAL123'\n• 'Who owns N12345?'\n• 'Show me registration info for tail number N100'")
                 return
 
             # Show typing indicator

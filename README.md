@@ -1,20 +1,29 @@
 # Aviation Discord Bot
 
-An AI-powered Discord bot that provides real-time aircraft information using Aviation Exchange data. Ask natural language questions about flights, and the bot will use Anthropic's Claude AI to query live aircraft data.
+An AI-powered Discord bot that provides both real-time aircraft tracking and FAA registration database information. Ask natural language questions about flights or aircraft ownership, and the bot will use Anthropic's Claude AI to query the appropriate data sources.
 
 ## Features
 
 - **AI-Powered Responses**: Uses Anthropic Claude API with LangGraph workflow engine
 - **Persistent Conversations**: SQLite-based conversation history that survives bot restarts
-- **Real-Time Aircraft Data**: Queries live Aviation data from adsb.lol API
-- **Multiple Query Types**:
+- **Dual Data Sources**:
+  - **Real-Time Aircraft Tracking**: Live ADS-B data from adsb.lol API
+  - **FAA Registration Database**: Static aircraft ownership and specifications
+
+### Real-Time Aircraft Tracking (query_aircraft)
   - Search by flight callsign (e.g., "UAL123", "DAL456")
-  - Search by aircraft registration/tail number (e.g., "N12345")
+  - Search by aircraft registration/tail number for current position (e.g., "N12345")
   - Search by aircraft type (e.g., "B738", "A320")
   - Search by location and radius
-  - View military aircraft
+  - View military aircraft currently flying
   - Search by transponder squawk code (including emergencies - 7700)
   - Privacy ICAO addresses
+
+### FAA Registration Database (query_registration)
+  - Search by N-Number/tail number for owner info (e.g., "N12345", "100")
+  - Search by aircraft serial number
+  - Search by Mode S transponder code
+  - Returns: owner name, address, aircraft type, manufacturer, year, engine type, registration status
 
 ## Prerequisites
 
@@ -102,12 +111,25 @@ Show me United flight 123
 
 ### Example Questions:
 
+**Live Tracking Queries:**
 - "What military aircraft are flying right now?"
 - "Show me flights near New York City"
 - "Is there a Boeing 737 with registration N12345 in the air?"
 - "What aircraft are squawking 7700?" (emergency code)
 - "Show me United flight 1942"
 - "Are there any A320s flying near 40.7128, -74.0060 within 50 nautical miles?"
+
+**Registration Database Queries:**
+- "Who owns N12345?"
+- "Show me registration info for tail number N100"
+- "What's the owner of aircraft with Mode S code A004B3?"
+- "Tell me about the aircraft with serial number 5334"
+- "Is N1000A registered?"
+- "What type of aircraft is N12345?"
+
+**Combined Queries (uses both tools):**
+- "Find United flight 123 and tell me who owns that plane"
+- "Show me military aircraft flying and their registration details"
 
 ## Project Structure
 

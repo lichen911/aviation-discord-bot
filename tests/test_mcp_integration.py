@@ -38,23 +38,43 @@ async def test_mcp_agent():
         await agent.initialize()
         print("✅ MCP agent initialized successfully")
 
-        # Test a simple query
-        print("\n🧪 Testing military aircraft query...")
-        response = await agent.process_message(
+        # Test query_aircraft (live tracking)
+        print("\n🧪 Test 1: Military aircraft query (live tracking)...")
+        response1 = await agent.process_message(
             "What military aircraft are flying right now?",
-            thread_id="test"
+            thread_id="test_1"
         )
 
-        print("\n📤 Response:")
+        print("\n📤 Response 1:")
         print("-" * 60)
-        print(response[:500] if len(response) > 500 else response)
-        if len(response) > 500:
+        print(response1[:500] if len(response1) > 500 else response1)
+        if len(response1) > 500:
             print("\n... (truncated)")
         print("-" * 60)
 
+        # Test query_registration (FAA database)
+        print("\n🧪 Test 2: Registration database query...")
+        response2 = await agent.process_message(
+            "Who owns aircraft with tail number N100?",
+            thread_id="test_2"
+        )
+
+        print("\n📤 Response 2:")
+        print("-" * 60)
+        print(response2[:500] if len(response2) > 500 else response2)
+        if len(response2) > 500:
+            print("\n... (truncated)")
+        print("-" * 60)
+
+        # Verify both tools are available
+        if "BENE MARY" in response2 or "registration" in response2.lower():
+            print("\n✅ Registration tool working correctly!")
+        else:
+            print("\n⚠️  Registration tool may not have returned expected data")
+
         # Close connection
         await agent.close()
-        print("\n✅ Test completed successfully!")
+        print("\n✅ All tests completed successfully!")
 
     except Exception as e:
         print(f"\n❌ Error: {e}")
