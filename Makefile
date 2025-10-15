@@ -1,7 +1,7 @@
 .PHONY: help install test lint format check clean run
 
 help:
-	@echo "ADS-B Discord Bot - Available Commands"
+	@echo "Aviation Discord Bot - Available Commands"
 	@echo "======================================"
 	@echo "make install     - Install dependencies with uv"
 	@echo "make test        - Run all tests with pytest"

@@ -50,7 +50,7 @@ class MCPStreamableHTTPClient:
             "protocolVersion": "2024-11-05",
             "capabilities": {},
             "clientInfo": {
-                "name": "adsb-discord-bot",
+                "name": "aviation-discord-bot",
                 "version": "1.0.0"
             }
         })

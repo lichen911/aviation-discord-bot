@@ -1,12 +1,12 @@
-# ADS-B Aviation Discord Bot
+# Aviation Discord Bot
 
-An AI-powered Discord bot that provides real-time aircraft information using ADS-B Exchange data. Ask natural language questions about flights, and the bot will use Anthropic's Claude AI to query live aircraft data.
+An AI-powered Discord bot that provides real-time aircraft information using Aviation Exchange data. Ask natural language questions about flights, and the bot will use Anthropic's Claude AI to query live aircraft data.
 
 ## Features
 
 - **AI-Powered Responses**: Uses Anthropic Claude API with LangGraph workflow engine
 - **Persistent Conversations**: SQLite-based conversation history that survives bot restarts
-- **Real-Time Aircraft Data**: Queries live ADS-B data from adsb.lol API
+- **Real-Time Aircraft Data**: Queries live Aviation data from adsb.lol API
 - **Multiple Query Types**:
   - Search by flight callsign (e.g., "UAL123", "DAL456")
   - Search by aircraft registration/tail number (e.g., "N12345")
@@ -27,7 +27,7 @@ An AI-powered Discord bot that provides real-time aircraft information using ADS
 
 1. **Clone this repository**:
 ```bash
-cd adsb-discord-bot
+cd aviation-discord-bot
 ```
 
 2. **Install dependencies using uv**:
@@ -112,13 +112,13 @@ Show me United flight 123
 ## Project Structure
 
 ```
-adsb-discord-bot/
+aviation-discord-bot/
    src/
       __init__.py
       bot.py              # Main Discord bot logic
       tools/
          __init__.py
-         adsb_tool.py    # ADS-B API integration
+         adsb_tool.py    # Aviation API integration
       utils/
           __init__.py
           ai_agent.py     # Anthropic Claude AI integration
@@ -134,7 +134,7 @@ adsb-discord-bot/
 2. **LangGraph workflow starts** with the user's message
 3. **Claude processes** the message with conversation history from SQLite
 4. **Decision point**: Does Claude need to use the `query_aircraft` tool?
-   - **Yes** → Route to tool node, execute ADS-B query, return to Claude
+   - **Yes** → Route to tool node, execute Aviation query, return to Claude
    - **No** → Generate response directly
 5. **Claude formats** the final response with aircraft data (if applicable)
 6. **State saved** to SQLite database for conversation continuity
@@ -144,7 +144,7 @@ See [LANGGRAPH_ARCHITECTURE.md](./LANGGRAPH_ARCHITECTURE.md) for detailed archit
 
 ## API Information
 
-This bot uses the [adsb.lol](https://adsb.lol) API, which provides real-time aircraft tracking data from ADS-B receivers worldwide.
+This bot uses the [adsb.lol](https://adsb.lol) API, which provides real-time aircraft tracking data from Aviation receivers worldwide.
 
 ### Available Query Types:
 - `/v2/callsign/{callsign}` - Search by flight callsign
@@ -216,7 +216,7 @@ For detailed architecture documentation, see [LANGGRAPH_ARCHITECTURE.md](./LANGG
 
 ## Acknowledgments
 
-- ADS-B data provided by [adsb.lol](https://adsb.lol)
+- Aviation data provided by [adsb.lol](https://adsb.lol)
 - AI powered by [Anthropic Claude](https://www.anthropic.com/)
 - Workflow orchestration by [LangGraph](https://langchain-ai.github.io/langgraph/)
 - Built with [discord.py](https://discordpy.readthedocs.io/)

@@ -1,12 +1,12 @@
 # Quick Start Guide
 
-Get your ADS-B Discord bot running in 10 minutes!
+Get your Aviation Discord bot running in 10 minutes!
 
 ## Step 1: Get Your API Keys
 
 ### Discord Bot Token
 1. Visit https://discord.com/developers/applications
-2. Click "New Application" → Name it (e.g., "ADS-B Bot")
+2. Click "New Application" → Name it (e.g., "Aviation Bot")
 3. Go to "Bot" tab → Click "Add Bot"
 4. Enable "Message Content Intent" under Privileged Gateway Intents
 5. Click "Reset Token" and copy it (you'll need this)
@@ -21,7 +21,7 @@ Get your ADS-B Discord bot running in 10 minutes!
 
 ```bash
 # 1. Navigate to the project
-cd adsb-discord-bot
+cd aviation-discord-bot
 
 # 2. Install dependencies
 uv sync

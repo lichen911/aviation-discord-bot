@@ -1,7 +1,7 @@
 [project]
-name = "adsb-discord-bot"
+name = "aviation-discord-bot"
 version = "0.1.0"
-description = "AI-powered Discord bot with ADS-B airplane data integration"
+description = "AI-powered Discord bot with Aviation airplane data integration"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
